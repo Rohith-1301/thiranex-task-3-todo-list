@@ -1,762 +1,613 @@
-:root {
-    --bg: #f5f6fb;
-    --surface: #ffffff;
-    --text: #20213a;
-    --muted: #85879d;
-    --line: #ececf4;
-    --primary: #6c63e8;
-    --primary-dark: #574ed4;
-    --soft: #efeeff;
-    --green: #27a879;
-    --red: #df6672;
-    --shadow: 0 18px 55px #25245312;
-}
+"use strict";
 
-* {
-    box-sizing: border-box;
-}
+// TaskFlow - Task Management Application
 
-body {
-    margin: 0;
-    min-height: 100vh;
-    color: var(--text);
+const STORAGE_KEY = "taskflow.tasks.v1";
 
-    background:
-        radial-gradient(circle at 12% 5%, #6c63e817, transparent 25rem),
-        radial-gradient(circle at 90% 30%, #39be9c12, transparent 22rem),
-        var(--bg);
+const $ = (selector) => document.querySelector(selector);
 
-    font-family: "DM Sans", sans-serif;
-}
+const taskForm = $("#task-form");
+const taskInput = $("#task-input");
+const taskDate = $("#task-date");
+const taskList = $("#task-list");
+const emptyState = $("#empty-state");
 
-button,
-input {
-    font: inherit;
-}
+const editDialog = $("#edit-dialog");
+const editForm = $("#edit-form");
+const editInput = $("#edit-input");
+const editDate = $("#edit-date");
 
-button {
-    cursor: pointer;
-}
+const toast = $("#toast");
 
-button:focus-visible,
-input:focus-visible {
-    outline: 3px solid #9b95f4;
-    outline-offset: 2px;
-}
+let tasks = loadTasks();
+let currentFilter = "all";
+let editingId = null;
+let toastTimer;
 
-/* HEADER */
 
-.topbar {
-    min-height: 76px;
-    padding: 0 max(5vw, 24px);
+// LOAD TASKS FROM LOCAL STORAGE
 
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+function loadTasks() {
 
-    background: #ffffffd9;
-    border-bottom: 1px solid var(--line);
-}
+    try {
 
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+        const stored = JSON.parse(
+            localStorage.getItem(STORAGE_KEY) || "[]"
+        );
 
-    color: var(--text);
-    text-decoration: none;
+        if (!Array.isArray(stored)) {
+            return [];
+        }
 
-    font: 800 21px Manrope, sans-serif;
-}
+        return stored
+            .filter(task =>
+                task &&
+                typeof task.id === "string" &&
+                typeof task.text === "string" &&
+                typeof task.completed === "boolean"
+            )
+            .map(task => ({
+                id: task.id,
+                text: task.text,
+                completed: task.completed,
+                dueDate: typeof task.dueDate === "string"
+                    ? task.dueDate
+                    : "",
+                createdAt: typeof task.createdAt === "string"
+                    ? task.createdAt
+                    : new Date().toISOString()
+            }));
 
-.brand-mark {
-    width: 32px;
-    height: 32px;
+    } catch (error) {
 
-    display: grid;
-    place-items: center;
+        console.error("Error loading tasks:", error);
+        return [];
 
-    color: white;
-    background: linear-gradient(145deg, #8179f5, #5b52d9);
-
-    border-radius: 10px;
-}
-
-.dot,
-h1 em {
-    color: var(--primary);
-    font-style: normal;
-}
-
-.tagline {
-    color: var(--muted);
-    font-size: 13px;
-}
-
-.tagline i {
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    margin-right: 8px;
-
-    border-radius: 50%;
-    background: #35bd8b;
-}
-
-/* MAIN */
-
-.wrap {
-    width: min(900px, calc(100% - 40px));
-    margin: 48px auto 30px;
-}
-
-/* WELCOME */
-
-.welcome {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-
-    margin-bottom: 28px;
-}
-
-.eyebrow {
-    margin: 0 0 8px;
-
-    color: var(--primary);
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 1.7px;
-}
-
-h1 {
-    margin: 0 0 8px;
-
-    font: 800 clamp(30px, 5vw, 42px) Manrope, sans-serif;
-    letter-spacing: -1.8px;
-}
-
-.subtitle {
-    margin: 0;
-    color: var(--muted);
-    font-size: 14px;
-}
-
-/* DATE */
-
-.date-card {
-    width: 68px;
-    height: 72px;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-
-    background: white;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-}
-
-.date-card strong {
-    font: 800 25px Manrope, sans-serif;
-}
-
-.date-card span {
-    margin-top: 4px;
-
-    color: var(--muted);
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: uppercase;
-}
-
-/* STATISTICS */
-
-.stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
-
-    margin-bottom: 22px;
-}
-
-.stat {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-
-    padding: 17px 19px;
-
-    background: white;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-}
-
-.stat-icon {
-    width: 38px;
-    height: 38px;
-
-    display: grid;
-    place-items: center;
-
-    border-radius: 12px;
-    font-size: 18px;
-}
-
-.purple {
-    color: #6c63e8;
-    background: #efeeff;
-}
-
-.amber {
-    color: #d89a27;
-    background: #fff5df;
-}
-
-.green {
-    color: #229d73;
-    background: #e7f8f1;
-}
-
-.stat small {
-    display: block;
-    margin-bottom: 3px;
-
-    color: var(--muted);
-    font-size: 11px;
-}
-
-.stat strong {
-    font: 800 22px Manrope, sans-serif;
-}
-
-/* TASK PANEL */
-
-.panel {
-    padding: 27px 29px 24px;
-
-    background: white;
-    border: 1px solid var(--line);
-    border-radius: 20px;
-
-    box-shadow: var(--shadow);
-}
-
-.panel-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-
-    margin-bottom: 19px;
-}
-
-.panel-heading .eyebrow {
-    margin-bottom: 5px;
-}
-
-h2 {
-    margin: 0;
-    font: 800 23px Manrope, sans-serif;
-}
-
-.muted {
-    color: var(--muted);
-    font-size: 12px;
-}
-
-/* ADD TASK FORM */
-
-.task-form {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 155px auto;
-    gap: 9px;
-}
-
-.task-form input,
-#edit-input,
-#edit-date {
-    min-width: 0;
-    height: 47px;
-    padding: 0 13px;
-
-    color: var(--text);
-    background: #f8f8fd;
-
-    border: 1px solid var(--line);
-    border-radius: 11px;
-}
-
-.task-form input:focus,
-#edit-input:focus,
-#edit-date:focus {
-    border-color: #9b95f4;
-    outline: none;
-    box-shadow: 0 0 0 3px #6c63e81b;
-}
-
-.task-form input::placeholder {
-    color: #a3a4b5;
-}
-
-/* BUTTONS */
-
-.primary {
-    min-height: 45px;
-    padding: 0 17px;
-
-    border: 0;
-    border-radius: 11px;
-
-    color: white;
-    background: var(--primary);
-
-    font-size: 13px;
-    font-weight: 700;
-}
-
-.primary:hover {
-    background: var(--primary-dark);
-}
-
-.hint {
-    min-height: 17px;
-    margin: 8px 0 17px 2px;
-
-    color: #a0a1b2;
-    font-size: 10px;
-}
-
-/* FILTERS */
-
-.toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-
-    padding-bottom: 14px;
-    border-bottom: 1px solid var(--line);
-}
-
-.filters {
-    display: flex;
-    gap: 5px;
-}
-
-.filter {
-    padding: 8px 12px;
-
-    border: 0;
-    border-radius: 8px;
-
-    color: var(--muted);
-    background: transparent;
-
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.filter span {
-    margin-left: 4px;
-    color: #a2a3b4;
-    font-size: 10px;
-}
-
-.filter:hover,
-.filter.active {
-    color: var(--primary);
-    background: var(--soft);
-}
-
-.clear-button {
-    padding: 7px 0;
-
-    border: 0;
-    color: #999bad;
-    background: transparent;
-
-    font-size: 11px;
-}
-
-.clear-button:hover {
-    color: var(--red);
-}
-
-.clear-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-/* TASK LIST */
-
-.task-list {
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-
-    margin: 0;
-    padding: 15px 0 0;
-
-    list-style: none;
-}
-
-.task-item {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-
-    min-height: 62px;
-    padding: 10px 12px;
-
-    border: 1px solid #f0f0f6;
-    border-radius: 12px;
-}
-
-.task-item:hover {
-    border-color: #e4e2ff;
-    background: #fdfdff;
-}
-
-/* COMPLETE BUTTON */
-
-.complete-button {
-    width: 21px;
-    height: 21px;
-    flex: 0 0 21px;
-
-    display: grid;
-    place-items: center;
-
-    border: 1.5px solid #d6d7e3;
-    border-radius: 7px;
-
-    color: white;
-    background: white;
-}
-
-.is-completed .complete-button {
-    border-color: var(--green);
-    background: var(--green);
-}
-
-/* TASK TEXT */
-
-.task-content {
-    min-width: 0;
-    flex: 1;
-}
-
-.task-text {
-    overflow-wrap: anywhere;
-
-    color: #41425b;
-    font-size: 13px;
-    line-height: 1.5;
-}
-
-.is-completed .task-text {
-    color: #a6a7b5;
-    text-decoration: line-through;
-}
-
-.task-meta {
-    display: block;
-    margin-top: 3px;
-
-    color: #9293a5;
-    font-size: 10px;
-}
-
-.task-meta.overdue {
-    color: #d65361;
-    font-weight: 700;
-}
-
-/* TASK ACTIONS */
-
-.task-actions {
-    display: flex;
-    gap: 4px;
-}
-
-.icon {
-    width: 31px;
-    height: 31px;
-
-    display: grid;
-    place-items: center;
-
-    border: 0;
-    border-radius: 8px;
-
-    color: #999bad;
-    background: transparent;
-
-    font-size: 16px;
-}
-
-.icon:hover {
-    color: var(--primary);
-    background: var(--soft);
-}
-
-.icon.delete-button:hover {
-    color: var(--red);
-    background: #fff0f1;
-}
-
-/* EMPTY STATE */
-
-.empty {
-    padding: 35px 12px 22px;
-    text-align: center;
-}
-
-.empty[hidden] {
-    display: none;
-}
-
-.sparkle {
-    width: 43px;
-    height: 43px;
-
-    display: grid;
-    place-items: center;
-
-    margin: 0 auto 12px;
-
-    border-radius: 14px;
-
-    color: var(--primary);
-    background: var(--soft);
-
-    font-size: 22px;
-}
-
-.empty h3 {
-    margin: 0 0 6px;
-    font: 700 14px Manrope, sans-serif;
-}
-
-.empty p {
-    margin: 0;
-    color: var(--muted);
-    font-size: 11px;
-}
-
-/* FOOTER */
-
-footer {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-
-    padding: 17px 3px;
-
-    color: #a2a3b2;
-    font-size: 10px;
-}
-
-footer b {
-    color: var(--green);
-}
-
-/* EDIT DIALOG */
-
-dialog {
-    width: min(420px, calc(100% - 32px));
-    padding: 24px;
-
-    border: 1px solid var(--line);
-    border-radius: 18px;
-
-    color: var(--text);
-    background: white;
-
-    box-shadow: 0 20px 80px #1f204455;
-}
-
-dialog::backdrop {
-    background: #20213a66;
-}
-
-.dialog-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-
-    margin-bottom: 18px;
-}
-
-.dialog-head h2 {
-    font-size: 21px;
-}
-
-dialog label {
-    display: block;
-    margin: 12px 0 7px;
-
-    color: #65667c;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-#edit-input,
-#edit-date {
-    width: 100%;
-}
-
-.dialog-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 9px;
-
-    margin-top: 18px;
-}
-
-.secondary {
-    min-height: 44px;
-    padding: 0 16px;
-
-    border: 1px solid var(--line);
-    border-radius: 10px;
-
-    color: #77788e;
-    background: white;
-
-    font-size: 12px;
-    font-weight: 600;
-}
-
-/* TOAST */
-
-.toast {
-    position: fixed;
-    left: 50%;
-    bottom: 24px;
-    z-index: 5;
-
-    padding: 11px 17px;
-
-    border-radius: 10px;
-
-    color: white;
-    background: #292a45;
-
-    font-size: 12px;
-
-    opacity: 0;
-    pointer-events: none;
-
-    transform: translate(-50%, 12px);
-    transition: 0.2s;
-}
-
-.toast.show {
-    opacity: 1;
-    transform: translate(-50%, 0);
-}
-
-/* RESPONSIVE DESIGN */
-
-@media (max-width: 650px) {
-
-    .wrap {
-        margin-top: 32px;
-    }
-
-    .stats {
-        gap: 8px;
-    }
-
-    .stat {
-        padding: 12px 9px;
-        gap: 7px;
-    }
-
-    .stat-icon {
-        width: 30px;
-        height: 30px;
-        flex-basis: 30px;
-        font-size: 14px;
-    }
-
-    .stat small {
-        font-size: 9px;
-    }
-
-    .stat strong {
-        font-size: 19px;
-    }
-
-    .panel {
-        padding: 21px 17px;
-    }
-
-    .task-form {
-        grid-template-columns: 1fr 145px;
-    }
-
-    .task-form .primary {
-        grid-column: 1 / -1;
     }
 }
 
-@media (max-width: 440px) {
 
-    .tagline {
-        font-size: 0;
+// SAVE TASKS TO LOCAL STORAGE
+
+function saveTasks() {
+
+    try {
+
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(tasks)
+        );
+
+    } catch (error) {
+
+        console.error("Error saving tasks:", error);
+        showToast("Unable to save tasks. Check browser storage.");
+
     }
 
-    .tagline i {
-        width: 8px;
-        height: 8px;
-    }
-
-    .welcome {
-        align-items: flex-start;
-    }
-
-    .date-card {
-        width: 56px;
-        height: 63px;
-    }
-
-    .task-form {
-        grid-template-columns: 1fr;
-    }
-
-    .task-form .primary {
-        grid-column: auto;
-        width: 100%;
-    }
-
-    .toolbar {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .filters {
-        width: 100%;
-        justify-content: space-between;
-    }
-
-    .filter {
-        padding: 8px 9px;
-    }
-
-    footer {
-        flex-direction: column;
-    }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        scroll-behavior: auto !important;
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
+
+// GENERATE UNIQUE ID
+
+function makeId() {
+
+    if (window.crypto && crypto.randomUUID) {
+        return crypto.randomUUID();
     }
+
+    return Date.now() + "-" +
+        Math.random().toString(16).slice(2);
+
 }
+
+
+// FORMAT DATE
+
+function formatDate(dateString) {
+
+    if (!dateString) {
+        return "";
+    }
+
+    const date = new Date(dateString + "T00:00:00");
+
+    if (Number.isNaN(date.getTime())) {
+        return "";
+    }
+
+    return date.toLocaleDateString(undefined, {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+    });
+
+}
+
+
+// CHECK OVERDUE TASKS
+
+function isOverdue(task) {
+
+    if (!task.dueDate || task.completed) {
+        return false;
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    return new Date(task.dueDate + "T00:00:00") < today;
+
+}
+
+
+// SHOW NOTIFICATION
+
+function showToast(message) {
+
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+    }, 2200);
+
+}
+
+
+// DISPLAY TODAY'S DATE
+
+function updateTodayDate() {
+
+    const now = new Date();
+
+    $("#today-day").textContent = now.getDate();
+
+    $("#today-month").textContent =
+        now.toLocaleDateString(undefined, {
+            month: "short"
+        });
+
+}
+
+
+// CREATE TASK ELEMENT
+
+function createTaskElement(task) {
+
+    const item = document.createElement("li");
+
+    item.className =
+        "task-item" + (task.completed ? " is-completed" : "");
+
+    item.dataset.id = task.id;
+
+
+    // COMPLETE BUTTON
+
+    const completeButton = document.createElement("button");
+
+    completeButton.type = "button";
+    completeButton.className = "complete-button";
+    completeButton.dataset.action = "toggle";
+
+    completeButton.setAttribute(
+        "aria-label",
+        task.completed ? "Mark task active" : "Mark task complete"
+    );
+
+    completeButton.textContent = task.completed ? "✓" : "";
+
+
+    // TASK CONTENT
+
+    const content = document.createElement("div");
+    content.className = "task-content";
+
+    const text = document.createElement("div");
+    text.className = "task-text";
+
+    text.textContent = task.text;
+
+    content.appendChild(text);
+
+
+    // DUE DATE
+
+    if (task.dueDate) {
+
+        const meta = document.createElement("small");
+
+        meta.className =
+            "task-meta" + (isOverdue(task) ? " overdue" : "");
+
+        meta.textContent =
+            (isOverdue(task) ? "Overdue · " : "Due · ") +
+            formatDate(task.dueDate);
+
+        content.appendChild(meta);
+
+    }
+
+
+    // ACTION BUTTONS
+
+    const actions = document.createElement("div");
+    actions.className = "task-actions";
+
+
+    const editButton = document.createElement("button");
+
+    editButton.type = "button";
+    editButton.className = "icon";
+    editButton.dataset.action = "edit";
+    editButton.setAttribute("aria-label", "Edit task");
+    editButton.textContent = "✎";
+
+
+    const deleteButton = document.createElement("button");
+
+    deleteButton.type = "button";
+    deleteButton.className = "icon delete-button";
+    deleteButton.dataset.action = "delete";
+    deleteButton.setAttribute("aria-label", "Delete task");
+    deleteButton.textContent = "×";
+
+
+    actions.append(editButton, deleteButton);
+
+    item.append(
+        completeButton,
+        content,
+        actions
+    );
+
+    return item;
+
+}
+
+
+// RENDER TASKS AND STATISTICS
+
+function render() {
+
+    const total = tasks.length;
+
+    const completed = tasks.filter(
+        task => task.completed
+    ).length;
+
+    const active = total - completed;
+
+
+    // UPDATE STATISTICS
+
+    $("#total-count").textContent = total;
+    $("#active-count").textContent = active;
+    $("#completed-count").textContent = completed;
+
+    $("#task-summary").textContent =
+        total + (total === 1 ? " task" : " tasks");
+
+    $("#all-count").textContent = total;
+    $("#filter-active-count").textContent = active;
+    $("#filter-completed-count").textContent = completed;
+
+    $("#clear-completed").disabled = completed === 0;
+
+
+    // UPDATE FILTER BUTTONS
+
+    document.querySelectorAll(".filter").forEach(button => {
+
+        const selected =
+            button.dataset.filter === currentFilter;
+
+        button.classList.toggle("active", selected);
+
+        button.setAttribute(
+            "aria-pressed",
+            String(selected)
+        );
+
+    });
+
+
+    // FILTER TASKS
+
+    const visibleTasks = tasks.filter(task => {
+
+        if (currentFilter === "active") {
+            return !task.completed;
+        }
+
+        if (currentFilter === "completed") {
+            return task.completed;
+        }
+
+        return true;
+
+    });
+
+
+    // CLEAR OLD TASK ELEMENTS
+
+    taskList.replaceChildren();
+
+
+    // DISPLAY FILTERED TASKS
+
+    visibleTasks.forEach(task => {
+
+        taskList.appendChild(
+            createTaskElement(task)
+        );
+
+    });
+
+
+    // EMPTY STATE
+
+    emptyState.hidden = visibleTasks.length > 0;
+
+    if (total === 0) {
+
+        $("#empty-title").textContent = "Your list is clear";
+
+        $("#empty-message").textContent =
+            "Add your first task above to get started.";
+
+    } else if (visibleTasks.length === 0) {
+
+        $("#empty-title").textContent =
+            "No tasks in this view";
+
+        $("#empty-message").textContent =
+            "Try another filter to see your tasks.";
+
+    }
+
+}
+
+
+// ADD NEW TASK
+
+taskForm.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const text = taskInput.value.trim();
+
+    if (!text) {
+
+        $("#form-hint").textContent =
+            "Please enter a task name.";
+
+        taskInput.focus();
+        return;
+
+    }
+
+
+    const newTask = {
+
+        id: makeId(),
+
+        text: text,
+
+        dueDate: taskDate.value,
+
+        completed: false,
+
+        createdAt: new Date().toISOString()
+
+    };
+
+
+    tasks.unshift(newTask);
+
+    saveTasks();
+
+    taskForm.reset();
+
+    currentFilter = "all";
+
+    $("#form-hint").textContent =
+        "Task added successfully.";
+
+    render();
+
+    taskInput.focus();
+
+});
+
+
+// EVENT DELEGATION FOR TASK ACTIONS
+
+taskList.addEventListener("click", function(event) {
+
+    const button = event.target.closest(
+        "button[data-action]"
+    );
+
+    if (!button) {
+        return;
+    }
+
+    const item = button.closest(".task-item");
+
+    if (!item) {
+        return;
+    }
+
+    const task = tasks.find(
+        entry => entry.id === item.dataset.id
+    );
+
+    if (!task) {
+        return;
+    }
+
+    const action = button.dataset.action;
+
+
+    // COMPLETE / UNCOMPLETE TASK
+
+    if (action === "toggle") {
+
+        task.completed = !task.completed;
+
+        saveTasks();
+        render();
+
+    }
+
+
+    // DELETE TASK
+
+    else if (action === "delete") {
+
+        tasks = tasks.filter(
+            entry => entry.id !== task.id
+        );
+
+        saveTasks();
+        render();
+
+        showToast("Task deleted.");
+
+    }
+
+
+    // EDIT TASK
+
+    else if (action === "edit") {
+
+        editingId = task.id;
+
+        editInput.value = task.text;
+        editDate.value = task.dueDate || "";
+
+        editDialog.showModal();
+
+        editInput.focus();
+
+    }
+
+});
+
+
+// FILTER TASKS
+
+document.querySelectorAll(".filter").forEach(button => {
+
+    button.addEventListener("click", function() {
+
+        currentFilter = button.dataset.filter;
+
+        render();
+
+    });
+
+});
+
+
+// CLEAR COMPLETED TASKS
+
+$("#clear-completed").addEventListener("click", function() {
+
+    const completedCount = tasks.filter(
+        task => task.completed
+    ).length;
+
+    if (!completedCount) {
+        return;
+    }
+
+    tasks = tasks.filter(
+        task => !task.completed
+    );
+
+    saveTasks();
+    render();
+
+    showToast("Completed tasks cleared.");
+
+});
+
+
+// SAVE EDITED TASK
+
+editForm.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const text = editInput.value.trim();
+
+    if (!text || !editingId) {
+        return;
+    }
+
+    const task = tasks.find(
+        entry => entry.id === editingId
+    );
+
+    if (task) {
+
+        task.text = text;
+        task.dueDate = editDate.value;
+
+        saveTasks();
+        render();
+
+        showToast("Task updated.");
+
+    }
+
+    editDialog.close();
+
+    editingId = null;
+
+});
+
+
+// CLOSE EDIT DIALOG
+
+function closeEditDialog() {
+
+    editDialog.close();
+
+    editingId = null;
+
+}
+
+$("#close-dialog").addEventListener(
+    "click",
+    closeEditDialog
+);
+
+$("#cancel-edit").addEventListener(
+    "click",
+    closeEditDialog
+);
+
+editDialog.addEventListener("click", function(event) {
+
+    if (event.target === editDialog) {
+        closeEditDialog();
+    }
+
+});
+
+editDialog.addEventListener("close", function() {
+    editingId = null;
+});
+
+
+// INITIALIZE APPLICATION
+
+updateTodayDate();
+
+render();
