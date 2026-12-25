@@ -3,187 +3,125 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TaskFlow — Smart To-Do List</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+    <title>TaskFlow - Smart To-Do List</title>
 
     <link rel="stylesheet" href="./style.css">
     <script src="./script.js" defer></script>
 </head>
-
 <body>
 
-    <header class="topbar">
-        <a class="brand" href="./">
-            <span class="brand-mark">✓</span>
-            <span>taskflow<span class="dot">.</span></span>
-        </a>
+<header class="topbar">
+    <a href="./" class="brand">
+        <span class="logo">✓</span> taskflow.
+    </a>
+    <span class="tagline">● Your day, organized</span>
+</header>
 
-        <div class="tagline">
-            <i></i> Your day, organized
+<main class="container">
+
+    <section class="welcome">
+        <div>
+            <p class="eyebrow">YOUR WORKSPACE</p>
+            <h1>Make today <span>count.</span></h1>
+            <p class="subtitle">Small steps every day lead to big results.</p>
         </div>
-    </header>
 
-    <main class="wrap">
+        <div class="date-card">
+            <strong id="today-day">--</strong>
+            <span id="today-month">---</span>
+        </div>
+    </section>
 
-        <section class="welcome">
+    <section class="stats">
+        <div class="stat">
+            <div class="stat-icon purple">▤</div>
+            <div><small>Total tasks</small><strong id="total-count">0</strong></div>
+        </div>
+        <div class="stat">
+            <div class="stat-icon amber">◷</div>
+            <div><small>In progress</small><strong id="active-count">0</strong></div>
+        </div>
+        <div class="stat">
+            <div class="stat-icon green">✓</div>
+            <div><small>Completed</small><strong id="completed-count">0</strong></div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading">
             <div>
-                <p class="eyebrow">YOUR WORKSPACE</p>
-                <h1>Make today <em>count.</em></h1>
-                <p class="subtitle">Small steps every day lead to big results.</p>
+                <p class="eyebrow">STAY ON TRACK</p>
+                <h2>My tasks</h2>
             </div>
+            <span id="task-summary">0 tasks</span>
+        </div>
 
-            <div class="date-card">
-                <strong id="today-day">--</strong>
-                <span id="today-month">---</span>
-            </div>
-        </section>
+        <form id="task-form">
+            <input id="task-input" type="text"
+                   placeholder="What do you need to get done?"
+                   maxlength="120" required>
 
-        <section class="stats">
+            <input id="task-date" type="date" aria-label="Due date">
 
-            <article class="stat">
-                <span class="stat-icon purple">▤</span>
-                <div>
-                    <small>Total tasks</small>
-                    <strong id="total-count">0</strong>
-                </div>
-            </article>
-
-            <article class="stat">
-                <span class="stat-icon amber">◷</span>
-                <div>
-                    <small>In progress</small>
-                    <strong id="active-count">0</strong>
-                </div>
-            </article>
-
-            <article class="stat">
-                <span class="stat-icon green">✓</span>
-                <div>
-                    <small>Completed</small>
-                    <strong id="completed-count">0</strong>
-                </div>
-            </article>
-
-        </section>
-
-        <section class="panel">
-
-            <div class="panel-heading">
-                <div>
-                    <p class="eyebrow">STAY ON TRACK</p>
-                    <h2>My tasks</h2>
-                </div>
-
-                <span class="muted" id="task-summary">0 tasks</span>
-            </div>
-
-            <form id="task-form" class="task-form">
-
-                <input
-                    id="task-input"
-                    type="text"
-                    maxlength="120"
-                    placeholder="What do you need to get done?"
-                    autocomplete="off"
-                    required
-                >
-
-                <input
-                    id="task-date"
-                    type="date"
-                    aria-label="Due date"
-                >
-
-                <button class="primary" type="submit">
-                    + Add task
-                </button>
-
-            </form>
-
-            <p class="hint" id="form-hint">
-                Add a task and optionally choose a due date.
-            </p>
-
-            <div class="toolbar">
-
-                <div class="filters">
-
-                    <button class="filter active" data-filter="all" type="button">
-                        All <span id="all-count">0</span>
-                    </button>
-
-                    <button class="filter" data-filter="active" type="button">
-                        Active <span id="filter-active-count">0</span>
-                    </button>
-
-                    <button class="filter" data-filter="completed" type="button">
-                        Completed <span id="filter-completed-count">0</span>
-                    </button>
-
-                </div>
-
-                <button class="clear-button" id="clear-completed" type="button">
-                    Clear completed
-                </button>
-
-            </div>
-
-            <ul class="task-list" id="task-list"></ul>
-
-            <div class="empty" id="empty-state">
-                <div class="sparkle">✦</div>
-                <h3 id="empty-title">Your list is clear</h3>
-                <p id="empty-message">Add your first task above to get started.</p>
-            </div>
-
-        </section>
-
-        <footer>
-            <span>Made for focused days.</span>
-            <span><b>TaskFlow</b> · Your tasks stay on this device.</span>
-        </footer>
-
-    </main>
-
-    <!-- EDIT TASK DIALOG -->
-
-    <dialog id="edit-dialog">
-
-        <form id="edit-form">
-
-            <div class="dialog-head">
-                <div>
-                    <p class="eyebrow">UPDATE TASK</p>
-                    <h2>Edit task</h2>
-                </div>
-
-                <button class="icon" type="button" id="close-dialog">×</button>
-            </div>
-
-            <label for="edit-input">Task name</label>
-            <input id="edit-input" type="text" maxlength="120" required>
-
-            <label for="edit-date">Due date</label>
-            <input id="edit-date" type="date">
-
-            <div class="dialog-actions">
-                <button class="secondary" type="button" id="cancel-edit">
-                    Cancel
-                </button>
-
-                <button class="primary" type="submit">
-                    Save changes
-                </button>
-            </div>
-
+            <button class="primary" type="submit">+ Add task</button>
         </form>
 
-    </dialog>
+        <p class="hint">Add a task and optionally choose a due date.</p>
 
-    <div class="toast" id="toast"></div>
+        <div class="toolbar">
+            <div class="filters">
+                <button class="filter active" data-filter="all">
+                    All <span id="all-count">0</span>
+                </button>
+                <button class="filter" data-filter="active">
+                    Active <span id="filter-active-count">0</span>
+                </button>
+                <button class="filter" data-filter="completed">
+                    Completed <span id="filter-completed-count">0</span>
+                </button>
+            </div>
+
+            <button id="clear-completed" class="clear-button" type="button">
+                Clear completed
+            </button>
+        </div>
+
+        <ul id="task-list" class="task-list"></ul>
+
+        <div id="empty-state" class="empty" hidden>
+            <div class="sparkle">✦</div>
+            <h3>Your list is clear</h3>
+            <p>Add your first task above to get started.</p>
+        </div>
+    </section>
+
+    <footer>
+        <span>Made for focused days.</span>
+        <span>TaskFlow · Your tasks stay on this device.</span>
+    </footer>
+
+</main>
+
+<dialog id="edit-dialog">
+    <form id="edit-form">
+        <h2>Edit task</h2>
+
+        <label for="edit-input">Task name</label>
+        <input id="edit-input" type="text" maxlength="120" required>
+
+        <label for="edit-date">Due date</label>
+        <input id="edit-date" type="date">
+
+        <div class="dialog-actions">
+            <button type="button" class="secondary" id="cancel-edit">
+                Cancel
+            </button>
+            <button type="submit" class="primary">Save changes</button>
+        </div>
+    </form>
+</dialog>
+
+<div id="toast" class="toast"></div>
 
 </body>
 </html>
