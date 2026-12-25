@@ -3,20 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="TaskFlow - Smart To-Do List with CRUD, filters and local storage.">
-
     <title>TaskFlow — Smart To-Do List</title>
 
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-
-    <!-- CSS -->
     <link rel="stylesheet" href="./style.css">
-
-    <!-- JavaScript -->
     <script src="./script.js" defer></script>
 </head>
 
@@ -25,29 +18,30 @@
     <header class="topbar">
         <a class="brand" href="./">
             <span class="brand-mark">✓</span>
-            taskflow<span class="dot">.</span>
+            <span>taskflow<span class="dot">.</span></span>
         </a>
-        <span class="tagline"><i></i> Your day, organized</span>
+
+        <div class="tagline">
+            <i></i> Your day, organized
+        </div>
     </header>
 
     <main class="wrap">
 
-        <!-- Welcome Section -->
         <section class="welcome">
             <div>
-                <p class="eyebrow" id="today-label">YOUR WORKSPACE</p>
+                <p class="eyebrow">YOUR WORKSPACE</p>
                 <h1>Make today <em>count.</em></h1>
                 <p class="subtitle">Small steps every day lead to big results.</p>
             </div>
 
             <div class="date-card">
-                <strong id="date-day">--</strong>
-                <span id="date-month">---</span>
+                <strong id="today-day">--</strong>
+                <span id="today-month">---</span>
             </div>
         </section>
 
-        <!-- Statistics -->
-        <section class="stats" aria-label="Task statistics">
+        <section class="stats">
 
             <article class="stat">
                 <span class="stat-icon purple">▤</span>
@@ -75,24 +69,18 @@
 
         </section>
 
-        <!-- Task Panel -->
-        <section class="panel" aria-labelledby="tasks-heading">
+        <section class="panel">
 
             <div class="panel-heading">
                 <div>
                     <p class="eyebrow">STAY ON TRACK</p>
-                    <h2 id="tasks-heading">My tasks</h2>
+                    <h2>My tasks</h2>
                 </div>
 
-                <span class="muted" id="visible-count">0 tasks</span>
+                <span class="muted" id="task-summary">0 tasks</span>
             </div>
 
-            <!-- Add Task Form -->
             <form id="task-form" class="task-form">
-
-                <label class="sr-only" for="task-input">
-                    Enter a task
-                </label>
 
                 <input
                     id="task-input"
@@ -103,149 +91,99 @@
                     required
                 >
 
+                <input
+                    id="task-date"
+                    type="date"
+                    aria-label="Due date"
+                >
+
                 <button class="primary" type="submit">
-                    ＋ Add task
+                    + Add task
                 </button>
 
             </form>
 
-            <p class="hint" id="form-hint" aria-live="polite">
-                Press Enter or click Add task to create a task.
+            <p class="hint" id="form-hint">
+                Add a task and optionally choose a due date.
             </p>
 
-            <!-- Filters -->
             <div class="toolbar">
 
-                <div class="filters" role="group" aria-label="Filter tasks">
+                <div class="filters">
 
-                    <button
-                        class="filter active"
-                        type="button"
-                        data-filter="all"
-                        aria-pressed="true"
-                    >
-                        All <span id="all-filter-count">0</span>
+                    <button class="filter active" data-filter="all" type="button">
+                        All <span id="all-count">0</span>
                     </button>
 
-                    <button
-                        class="filter"
-                        type="button"
-                        data-filter="active"
-                        aria-pressed="false"
-                    >
-                        Active <span id="active-filter-count">0</span>
+                    <button class="filter" data-filter="active" type="button">
+                        Active <span id="filter-active-count">0</span>
                     </button>
 
-                    <button
-                        class="filter"
-                        type="button"
-                        data-filter="completed"
-                        aria-pressed="false"
-                    >
-                        Completed <span id="completed-filter-count">0</span>
+                    <button class="filter" data-filter="completed" type="button">
+                        Completed <span id="filter-completed-count">0</span>
                     </button>
 
                 </div>
 
-                <button
-                    class="clear-button"
-                    id="clear-completed"
-                    type="button"
-                >
+                <button class="clear-button" id="clear-completed" type="button">
                     Clear completed
                 </button>
 
             </div>
 
-            <!-- Task List -->
-            <ul
-                id="task-list"
-                class="task-list"
-                aria-label="Your tasks"
-            ></ul>
+            <ul class="task-list" id="task-list"></ul>
 
-            <!-- Empty State -->
-            <div id="empty-state" class="empty">
-
+            <div class="empty" id="empty-state">
                 <div class="sparkle">✦</div>
-
-                <h3 id="empty-title">
-                    Nothing on your list yet
-                </h3>
-
-                <p id="empty-description">
-                    Add your first task above and make a little progress today.
-                </p>
-
+                <h3 id="empty-title">Your list is clear</h3>
+                <p id="empty-message">Add your first task above to get started.</p>
             </div>
 
         </section>
 
-        <!-- Footer -->
         <footer>
-            <span><b>✓</b> Progress starts with one task.</span>
-            <span>Saved automatically on this device</span>
+            <span>Made for focused days.</span>
+            <span><b>TaskFlow</b> · Your tasks stay on this device.</span>
         </footer>
 
     </main>
 
-    <!-- Edit Task Dialog -->
+    <!-- EDIT TASK DIALOG -->
+
     <dialog id="edit-dialog">
 
         <form id="edit-form">
 
             <div class="dialog-head">
-
                 <div>
                     <p class="eyebrow">UPDATE TASK</p>
                     <h2>Edit task</h2>
                 </div>
 
-                <button
-                    class="icon close-dialog"
-                    type="button"
-                    aria-label="Close"
-                >
-                    ×
-                </button>
-
+                <button class="icon" type="button" id="close-dialog">×</button>
             </div>
 
             <label for="edit-input">Task name</label>
+            <input id="edit-input" type="text" maxlength="120" required>
 
-            <input
-                id="edit-input"
-                type="text"
-                maxlength="120"
-                required
-            >
+            <label for="edit-date">Due date</label>
+            <input id="edit-date" type="date">
 
             <div class="dialog-actions">
-
-                <button
-                    class="secondary close-dialog"
-                    type="button"
-                >
+                <button class="secondary" type="button" id="cancel-edit">
                     Cancel
                 </button>
 
                 <button class="primary" type="submit">
                     Save changes
                 </button>
-
             </div>
 
         </form>
 
     </dialog>
 
-    <!-- Notification -->
-    <div
-        class="toast"
-        id="toast"
-        role="status"
-        aria-live="polite"
-    ></div>
+    <div class="toast" id="toast"></div>
 
 </body>
 </html>
