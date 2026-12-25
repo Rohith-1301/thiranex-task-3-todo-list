@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TaskFlow to-do list with CRUD, filters and local storage.">
+  <title>TaskFlow — Smart To-Do List</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">✓</span> taskflow<span class="dot">.</span></a>
+    <span class="tagline"><i></i> Your day, organized</span>
+  </header>
+  <main class="wrap">
+    <section class="welcome">
+      <div><p class="eyebrow" id="today-label">YOUR WORKSPACE</p><h1>Make today <em>count.</em></h1><p class="subtitle">Small steps every day lead to big results.</p></div>
+      <div class="date-card"><strong id="date-day">--</strong><span id="date-month">---</span></div>
+    </section>
+    <section class="stats" aria-label="Task statistics">
+      <article class="stat"><span class="stat-icon purple">▤</span><div><small>Total tasks</small><strong id="total-count">0</strong></div></article>
+      <article class="stat"><span class="stat-icon amber">◷</span><div><small>In progress</small><strong id="active-count">0</strong></div></article>
+      <article class="stat"><span class="stat-icon green">✓</span><div><small>Completed</small><strong id="completed-count">0</strong></div></article>
+    </section>
+    <section class="panel" aria-labelledby="tasks-heading">
+      <div class="panel-heading"><div><p class="eyebrow">STAY ON TRACK</p><h2 id="tasks-heading">My tasks</h2></div><span class="muted" id="visible-count">0 tasks</span></div>
+      <form id="task-form" class="task-form">
+        <label class="sr-only" for="task-input">Enter a task</label>
+        <input id="task-input" type="text" maxlength="120" placeholder="What do you need to get done?" autocomplete="off" required>
+        <button class="primary" type="submit">＋ Add task</button>
+      </form>
+      <p class="hint" id="form-hint" aria-live="polite">Press Enter or click Add task to create a task.</p>
+      <div class="toolbar">
+        <div class="filters" role="group" aria-label="Filter tasks">
+          <button class="filter active" type="button" data-filter="all" aria-pressed="true">All <span id="all-filter-count">0</span></button>
+          <button class="filter" type="button" data-filter="active" aria-pressed="false">Active <span id="active-filter-count">0</span></button>
+          <button class="filter" type="button" data-filter="completed" aria-pressed="false">Completed <span id="completed-filter-count">0</span></button>
+        </div>
+        <button class="clear-button" id="clear-completed" type="button">Clear completed</button>
+      </div>
+      <ul id="task-list" class="task-list" aria-label="Your tasks"></ul>
+      <div id="empty-state" class="empty"><div class="sparkle">✦</div><h3 id="empty-title">Nothing on your list yet</h3><p id="empty-description">Add your first task above and make a little progress today.</p></div>
+    </section>
+    <footer><span><b>✓</b> Progress starts with one task.</span><span>Saved automatically on this device</span></footer>
+  </main>
+  <dialog id="edit-dialog">
+    <form id="edit-form">
+      <div class="dialog-head"><div><p class="eyebrow">UPDATE TASK</p><h2>Edit task</h2></div><button class="icon close-dialog" type="button" aria-label="Close">×</button></div>
+      <label for="edit-input">Task name</label><input id="edit-input" type="text" maxlength="120" required>
+      <div class="dialog-actions"><button class="secondary close-dialog" type="button">Cancel</button><button class="primary" type="submit">Save changes</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
